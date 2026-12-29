@@ -4,12 +4,48 @@ import UniformTypeIdentifiers
 
 @main struct WiFiRouteApp: App {
     @StateObject private var model = SiteModel()
+    @AppStorage("appearance") private var appearance: Appearance = .system
+
     var body: some Scene {
-        WindowGroup { Dashboard().environmentObject(model) }
+        WindowGroup {
+            Dashboard(appearance: $appearance)
+                .environmentObject(model)
+                .preferredColorScheme(appearance.scheme)
+        }
+    }
+}
+
+private enum Appearance: String, CaseIterable {
+    case system, light, dark
+
+    var scheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .system: "Как в системе"
+        case .light: "Светлая"
+        case .dark: "Тёмная"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max.fill"
+        case .dark: "moon.fill"
+        }
     }
 }
 
 private struct Dashboard: View {
+    @Binding var appearance: Appearance
+    @Environment(\.colorScheme) private var scheme
     @EnvironmentObject var model: SiteModel
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -55,7 +91,9 @@ private struct Dashboard: View {
             .background {
                 ZStack {
                     Color(uiColor:.systemGroupedBackground)
-                    LinearGradient(colors:[.indigo.opacity(0.08), .clear, .cyan.opacity(0.05)],
+                    LinearGradient(colors: scheme == .dark
+                                   ? [.indigo.opacity(0.20), .blue.opacity(0.045), .cyan.opacity(0.08)]
+                                   : [.indigo.opacity(0.08), .clear, .cyan.opacity(0.05)],
                                    startPoint:.topLeading, endPoint:.bottomTrailing)
                 }.ignoresSafeArea()
             }
@@ -64,7 +102,18 @@ private struct Dashboard: View {
                 ToolbarItem(placement:.topBarLeading) {
                     Button { info = true } label: { Label("О программе",systemImage:"info.circle") }
                 }
-                ToolbarItem(placement:.topBarTrailing) {
+                ToolbarItemGroup(placement:.topBarTrailing) {
+                    Menu {
+                        Picker("Оформление", selection: $appearance) {
+                            ForEach(Appearance.allCases, id: \.self) { mode in
+                                Label(mode.title, systemImage: mode.icon).tag(mode)
+                            }
+                        }.pickerStyle(.inline)
+                    } label: {
+                        Label("Оформление · \(appearance.title)", systemImage: appearance.icon)
+                    }
+                    .accessibilityIdentifier("themeMenu")
+                    .help("Оформление")
                     Button { model.refresh() } label: {
                         if model.checking { ProgressView() }
                         else { Label("Обновить IP", systemImage:"arrow.clockwise") }
@@ -75,7 +124,9 @@ private struct Dashboard: View {
                     Button("Готово") { focused = false }
                 }
             }
-            .sheet(isPresented:$info) { AboutView() }
+            .sheet(isPresented:$info) {
+                AboutView().preferredColorScheme(appearance.scheme)
+            }
             .fileImporter(isPresented:$picking,allowedContentTypes:[.data]) { result in
                 switch result {
                 case .success(let url): model.makeCopy(url)
@@ -130,7 +181,10 @@ private struct Dashboard: View {
             }
         }
         .padding(22).foregroundStyle(.white)
-        .background(LinearGradient(colors:[Color(red:0.13,green:0.26,blue:0.71),Color(red:0.24,green:0.16,blue:0.62),Color(red:0.39,green:0.15,blue:0.70)],startPoint:.topLeading,endPoint:.bottomTrailing),in: RoundedRectangle(cornerRadius:26))
+        .background(LinearGradient(colors: scheme == .dark
+            ? [Color(red:0.08,green:0.19,blue:0.48), Color(red:0.17,green:0.12,blue:0.43), Color(red:0.31,green:0.10,blue:0.51)]
+            : [Color(red:0.13,green:0.26,blue:0.71), Color(red:0.24,green:0.16,blue:0.62), Color(red:0.39,green:0.15,blue:0.70)],
+            startPoint:.topLeading,endPoint:.bottomTrailing),in: RoundedRectangle(cornerRadius:26))
     }
 
     private func metric(_ title:String, _ value:String) -> some View {
@@ -301,12 +355,17 @@ private extension View {
 
 private struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
+    private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+    private let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
     var body: some View {
         NavigationStack {
             List {
-                Section("WiFiRoute 1.0.0 · сборка 1") {
+                Section("WiFiRoute \(version) · сборка \(build)") {
                     Text("WiFiRoute формирует списки для VPN-клиентов и копии профилей OpenVPN. Приложение не управляет чужим VPN и не видит фактический маршрут браузера.")
                     Text("Доступность Wi-Fi не гарантирует, что исключения активны. Проверяйте правила в своём VPN-клиенте.")
+                }
+                Section("Оформление") {
+                    Text("Нажмите значок темы рядом с кнопкой обновления. Выберите «Как в системе», «Светлая» или «Тёмная». Выбор сохраняется только для WiFiRoute.")
                 }
                 Section("Как работают исключения") {
                     Text("Для example.org, login.example.org и api.example.org нужны отдельные записи, если эти адреса должны идти в обход VPN.")
