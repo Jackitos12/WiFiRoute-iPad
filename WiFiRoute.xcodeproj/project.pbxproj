@@ -1,0 +1,80 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 77;
+    objects = {
+        00DD00000000000000000001 = {
+            isa = PBXProject;
+            attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; };
+            buildConfigurationList = 00DD00000000000000000002;
+            developmentRegion = ru;
+            knownRegions = (ru, en, Base);
+            mainGroup = 00DD00000000000000000003;
+            productRefGroup = 00DD00000000000000000004;
+            projectDirPath = "";
+            projectRoot = "";
+            preferredProjectObjectVersion = 77;
+            targets = (00DD00000000000000000005);
+        };
+        00DD00000000000000000002 = { isa = XCConfigurationList; buildConfigurations = (00DD0000000000000000000A, 00DD0000000000000000000B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        00DD00000000000000000003 = { isa = PBXGroup; children = (00DD00000000000000000006, 00DD00000000000000000004); sourceTree = "<group>"; };
+        00DD00000000000000000004 = { isa = PBXGroup; children = (00DD00000000000000000007); name = Products; sourceTree = "<group>"; };
+        00DD00000000000000000005 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 00DD00000000000000000008;
+            buildPhases = (00DD00000000000000000009,00DD0000000000000000000E,00DD0000000000000000000F);
+            buildRules = (); dependencies = ();
+            fileSystemSynchronizedGroups = (00DD00000000000000000006);
+            name = WiFiRoute;
+            productName = WiFiRoute;
+            productReference = 00DD00000000000000000007;
+            productType = "com.apple.product-type.application";
+        };
+        00DD00000000000000000006 = { isa = PBXFileSystemSynchronizedRootGroup; path = Sources; sourceTree = "<group>"; };
+        00DD00000000000000000007 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WiFiRoute.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        00DD00000000000000000008 = { isa = XCConfigurationList; buildConfigurations = (00DD0000000000000000000C,00DD0000000000000000000D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        00DD00000000000000000009 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        00DD0000000000000000000A = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; ENABLE_TESTABILITY = YES; CLANG_ENABLE_MODULES = YES; }; name = Debug; };
+        00DD0000000000000000000B = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; CLANG_ENABLE_MODULES = YES; }; name = Release; };
+        00DD0000000000000000000C = { isa = XCBuildConfiguration; buildSettings = {
+            ASSETCATALOG_COMPILER_APPICON_NAME = Orbit;
+            CODE_SIGN_STYLE = Automatic;
+            CURRENT_PROJECT_VERSION = 1;
+            GENERATE_INFOPLIST_FILE = YES;
+            INFOPLIST_KEY_CFBundleDisplayName = WiFiRoute;
+            INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+            INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+            INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+            IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+            MARKETING_VERSION = 1.0.0;
+            PRODUCT_BUNDLE_IDENTIFIER = io.github.Jackitos12.WiFiRoute.iPad;
+            PRODUCT_NAME = WiFiRoute;
+            SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            SUPPORTS_MACCATALYST = NO;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = 2;
+        }; name = Debug; };
+        00DD0000000000000000000D = { isa = XCBuildConfiguration; buildSettings = {
+            ASSETCATALOG_COMPILER_APPICON_NAME = Orbit;
+            CODE_SIGN_STYLE = Automatic;
+            CURRENT_PROJECT_VERSION = 1;
+            GENERATE_INFOPLIST_FILE = YES;
+            INFOPLIST_KEY_CFBundleDisplayName = WiFiRoute;
+            INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+            INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+            INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+            IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+            MARKETING_VERSION = 1.0.0;
+            PRODUCT_BUNDLE_IDENTIFIER = io.github.Jackitos12.WiFiRoute.iPad;
+            PRODUCT_NAME = WiFiRoute;
+            SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            SUPPORTS_MACCATALYST = NO;
+            SWIFT_VERSION = 5.0;
+            TARGETED_DEVICE_FAMILY = 2;
+        }; name = Release; };
+        00DD0000000000000000000E = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        00DD0000000000000000000F = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    };
+    rootObject = 00DD00000000000000000001;
+}

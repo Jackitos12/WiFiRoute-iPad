@@ -1,0 +1,16 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.ipa
+*.app/
+*.dSYM/
+*.xcarchive/
+*.ovpn
+*.mobileprovision
+*.p12
+*.pem
+*.key
+*.conf
+.env*
