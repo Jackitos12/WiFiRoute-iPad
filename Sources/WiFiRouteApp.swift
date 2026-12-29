@@ -100,7 +100,11 @@ private struct Dashboard: View {
             .navigationTitle("WiFiRoute").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.topBarLeading) {
-                    Button { info = true } label: { Label("О программе",systemImage:"info.circle") }
+                    Button { info = true } label: {
+                        Label("Инструкция", systemImage: "book")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .accessibilityIdentifier("openGuide")
                 }
                 ToolbarItemGroup(placement:.topBarTrailing) {
                     Menu {
@@ -125,7 +129,7 @@ private struct Dashboard: View {
                 }
             }
             .sheet(isPresented:$info) {
-                AboutView().preferredColorScheme(appearance.scheme)
+                GuideView().preferredColorScheme(appearance.scheme)
             }
             .fileImporter(isPresented:$picking,allowedContentTypes:[.data]) { result in
                 switch result {
@@ -353,7 +357,7 @@ private extension View {
     }
 }
 
-private struct AboutView: View {
+private struct GuideView: View {
     @Environment(\.dismiss) private var dismiss
     private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
     private let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
@@ -361,8 +365,17 @@ private struct AboutView: View {
         NavigationStack {
             List {
                 Section("WiFiRoute \(version) · сборка \(build)") {
-                    Text("WiFiRoute формирует списки для VPN-клиентов и копии профилей OpenVPN. Приложение не управляет чужим VPN и не видит фактический маршрут браузера.")
-                    Text("Доступность Wi-Fi не гарантирует, что исключения активны. Проверяйте правила в своём VPN-клиенте.")
+                    NavigationLink {
+                        launchGuide
+                    } label: {
+                        Label("Первый запуск и подпись", systemImage: "ipad")
+                    }
+                    NavigationLink {
+                        vpnGuide
+                    } label: {
+                        Label("Как включить обход", systemImage: "arrow.triangle.branch")
+                    }
+                    Text("WiFiRoute готовит правила. Включайте их в своём VPN-клиенте. Галочки показывают выбор для экспорта, а значок Wi-Fi — доступность сети.")
                 }
                 Section("Оформление") {
                     Text("Нажмите значок темы рядом с кнопкой обновления. Выберите «Как в системе», «Светлая» или «Тёмная». Выбор сохраняется только для WiFiRoute.")
@@ -372,10 +385,6 @@ private struct AboutView: View {
                     Text("Приложение запрашивает IP при смене сети, при возврате в окно, каждую минуту в открытом окне и перед созданием профиля. Кэш DNS, браузер и VPN могут возвращать разные IPv4 и IPv6.")
                     Text("Исключения применяются ко всем программам на этих IP. При смене адреса импортируйте новую копию, созданную из оригинала.")
                 }
-                Section("Пример для hidemy.name") {
-                    Text("Для режима OpenVPN понадобится файл .ovpn от провайдера и OpenVPN Connect. Приложение hidemy.name останется без изменений. Перед импортом сохраните исходный профиль.")
-                    Link("Инструкция провайдера для iPad",destination:URL(string:"https://hide-my-name.me/faq/vpn/vpn-installation-and-configuration/third-party-applications/openvpn-for-ios/")!)
-                }
                 Section("Конфиденциальность") {
                     Text("Список сайтов и IP из последнего экспорта хранятся на iPad. Профиль может содержать приватные ключи. Выберите папку «На iPad» и не публикуйте его.")
                 }
@@ -383,8 +392,53 @@ private struct AboutView: View {
                     Link("jackito@ya.ru",destination:URL(string:"mailto:jackito@ya.ru")!)
                 }
             }
-            .navigationTitle("О приложении").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Инструкция").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Готово") { dismiss() } }
         }
+    }
+
+    private var launchGuide: some View {
+        List {
+            Section("Первый запуск") {
+                Text("Нажмите значок WiFiRoute на iPad. Если виден экран «Исключения VPN», всё готово. Код активации не нужен.")
+            }
+            Section("Если iPad просит проверить приложение") {
+                Text("1. Подключитесь к интернету. Откройте «Настройки» → «Основные» → «VPN и управление устройством».")
+                Text("2. Выберите учётную запись Apple, которой вы подписали WiFiRoute. Найдите приложение в списке. Если iPad ещё не доверяет вашему разработчику, нажмите «Доверять» и следуйте подсказкам системы.")
+                Text("3. Если у WiFiRoute стоит «Не проверено», нажмите синюю кнопку «Проверить приложение» и подтвердите. Это может потребоваться даже при доверии к разработчику.")
+                Text("4. Дождитесь отметки «Проверено» и откройте WiFiRoute. Если проверка не удалась, проверьте доступ к интернету и повторите попытку.")
+                Label("Не нажимайте «Удалить приложения». Эта кнопка может удалить и другие приложения того же разработчика.", systemImage: "exclamationmark.triangle")
+            }
+            Section("Если требуется режим разработчика") {
+                Text("Для тестовой установки через Xcode откройте «Настройки» → «Конфиденциальность и безопасность» → «Режим разработчика». После перезагрузки подтвердите включение на iPad.")
+            }
+            Section("Если срок подписи истёк") {
+                Text("Бесплатный профиль Xcode действует 7 дней с момента выдачи. На Mac заново соберите приложение с действующим профилем под той же учётной записью и установите поверх прежней версии. Не удаляйте приложение, чтобы не потерять список сайтов.")
+                Link("О бесплатной подписи Apple", destination: URL(string: "https://developer.apple.com/help/account/basics/about-your-developer-account/")!)
+            }
+        }
+        .navigationTitle("Первый запуск и подпись")
+    }
+
+    private var vpnGuide: some View {
+        List {
+            Section("Выберите сайты") {
+                Text("Вставьте адрес, нажмите «+» и отметьте сайт. Добавьте отдельно поддомены для входа и загрузки данных. Затем выберите один из двух способов.")
+            }
+            Section("Если VPN принимает список исключений") {
+                Text("В разделе «Список для VPN-клиента» выберите подходящий формат и нажмите «Скопировать список». Вставьте его в исключения VPN-клиента, выберите обход для этих адресов и примените настройки.")
+            }
+            Section("Через OpenVPN Connect, например с hidemy.name") {
+                Text("1. Установите OpenVPN Connect. Получите у провайдера исходный файл .ovpn и сохраните его в «Файлах». Если доступен только прямой импорт, запросите файл у провайдера.")
+                Link("Инструкция hidemy.name для iPad", destination: URL(string: "https://hide-my-name.me/faq/vpn/vpn-installation-and-configuration/third-party-applications/openvpn-for-ios/")!)
+                Text("2. В WiFiRoute нажмите «Создать копию» → «Выбрать .ovpn». Выберите оригинал и сохраните копию под новым именем в разделе «На iPad». Не пересылайте файлы профиля.")
+                Text("3. Импортируйте копию в OpenVPN Connect и подключите новый профиль. Само приложение hidemy.name эти правила не получит.")
+            }
+            Section("Проверка и отмена") {
+                Text("Проверьте подключение в VPN-клиенте и откройте сайт. WiFiRoute не видит фактический маршрут браузера. Вне Wi-Fi трафик может идти по сотовой сети.")
+                Text("Чтобы отменить обход, удалите добавленные правила в VPN-клиенте или вернитесь к исходному профилю. Снятие галочки в WiFiRoute не меняет уже применённые правила.")
+            }
+        }
+        .navigationTitle("Как включить обход")
     }
 }
