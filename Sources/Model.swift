@@ -90,6 +90,19 @@ final class SiteModel: ObservableObject {
         save()
         refresh()
     }
+    var allSitesSelected: Bool { !sites.isEmpty && sites.allSatisfy(\.selected) }
+
+    func toggleAllSites() {
+        guard !sites.isEmpty, !preparing else { return }
+        let select = !allSitesSelected
+        sites = sites.map { site in
+            var updated = site
+            updated.selected = select
+            return updated
+        }
+        save()
+    }
+
     func toggle(_ host: String) {
         guard !preparing, let i = sites.firstIndex(where: { $0.host == host }) else { return }
         sites[i].selected.toggle()

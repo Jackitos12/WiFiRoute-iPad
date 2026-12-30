@@ -200,7 +200,19 @@ private struct Dashboard: View {
 
     private var addresses: some View {
         VStack(alignment:.leading, spacing:16) {
-            Label("Сайты",systemImage:"globe").font(.title3.bold())
+            let header = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(spacing: 8))
+            header {
+                Label("Сайты", systemImage: "globe").font(.title3.bold())
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Button(model.allSitesSelected ? "Снять все" : "Выбрать все") {
+                    model.toggleAllSites()
+                }
+                .frame(minHeight: 44)
+                .disabled(model.sites.isEmpty)
+                .accessibilityIdentifier("toggleAllSites")
+            }
             HStack {
                 TextField("Домен, ссылка или IP",text:$entry)
                     .focused($focused).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -429,7 +441,7 @@ private struct GuideView: View {
     private var vpnGuide: some View {
         List {
             Section("Выберите сайты") {
-                Text("Вставьте адрес, нажмите «+» и отметьте сайт. Добавьте отдельно поддомены для входа и загрузки данных. Затем выберите один из двух способов.")
+                Text("Вставьте адрес, нажмите «+» и отметьте сайт. Кнопка «Выбрать все» отмечает весь список и меняется на «Снять все». Добавьте отдельно поддомены для входа и загрузки данных. Затем выберите один из двух способов.")
             }
             Section("Если VPN принимает список исключений") {
                 Text("В разделе «Список для VPN-клиента» выберите подходящий формат и нажмите «Скопировать список». Вставьте его в исключения VPN-клиента, выберите обход для этих адресов и примените настройки.")
